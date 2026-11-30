@@ -48,18 +48,22 @@ describe('DefaultPreferences', () => {
 
   it('preserves the legacy favorites shape independently of resource shortcut defaults', () => {
     const legacyFavorites: PreferenceSchemas['default']['ui.sidebar.favorites'] = [
-      { type: 'app', id: 'agents' },
       { type: 'app', id: 'assistants' },
+      { type: 'app', id: 'scheduled_tasks' },
       { type: 'app', id: 'translate' },
-      { type: 'app', id: 'paintings' },
-      { type: 'app', id: 'knowledge' }
+      { type: 'app', id: 'knowledge' },
+      { type: 'app', id: 'files' },
+      { type: 'app', id: 'notes' }
     ]
     expect(DefaultPreferences.default['ui.sidebar.favorites']).toEqual(legacyFavorites)
 
     const sidebarShortcutsDefault: PreferenceSchemas['default']['ui.sidebar_shortcut'] = [
       'assistants',
+      'scheduled_tasks',
       'translate',
-      'knowledge'
+      'knowledge',
+      'files',
+      'notes'
     ].map((resourceId) => {
       const target: SidebarShortcutTarget = {
         kind: 'resource',

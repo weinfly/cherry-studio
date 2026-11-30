@@ -205,13 +205,13 @@ describe('LaunchpadPage', () => {
     mocks.reorderMiniAppsByStatus.mockResolvedValue(undefined)
   })
 
-  it('only renders the three exposed app tiles', () => {
+  it('only renders the exposed local app tiles', () => {
     render(<LaunchpadPage />)
 
-    for (const label of ['Unified Gateway', 'Marketplace', 'Scheduled Tasks', 'Paintings', 'Files', 'Code', 'Agent']) {
+    for (const label of ['Unified Gateway', 'Marketplace', 'Paintings', 'Code', 'Agent']) {
       expect(screen.queryByRole('button', { name: label })).not.toBeInTheDocument()
     }
-    for (const label of ['Chat', 'Translate', 'Knowledge']) {
+    for (const label of ['Chat', 'Scheduled Tasks', 'Translate', 'Knowledge', 'Files', 'Notes']) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
     }
   })
@@ -272,7 +272,10 @@ describe('LaunchpadPage', () => {
 
   it.each([
     { label: 'Knowledge', path: '/app/knowledge' },
-    { label: 'Translate', path: '/app/translate' }
+    { label: 'Scheduled Tasks', path: '/app/scheduled-tasks' },
+    { label: 'Translate', path: '/app/translate' },
+    { label: 'Files', path: '/app/files' },
+    { label: 'Notes', path: '/app/notes' }
   ])('navigates $label inside the current launchpad tab', async ({ label, path }) => {
     const user = userEvent.setup()
 

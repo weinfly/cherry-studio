@@ -50,13 +50,13 @@ describe('SidebarShortcutService', () => {
   it('serializes concurrent semantic mutations against the latest preference value', async () => {
     const harness = createClient()
     const service = new SidebarShortcutService(harness.client)
-    const agent = createSidebarShortcutTarget('core.agent', 'agent-1')
+    const topic = createSidebarShortcutTarget('core.topic', 'topic-1')
     const assistant = createSidebarShortcutTarget('core.assistant', 'assistant-1')
 
-    await Promise.all([service.setPinned(agent, true, 'Agent'), service.setPinned(assistant, true, 'Assistant')])
+    await Promise.all([service.setPinned(topic, true, 'Topic'), service.setPinned(assistant, true, 'Assistant')])
 
     expect(harness.current().map((item) => item.id)).toEqual([
-      createSidebarShortcutId(agent),
+      createSidebarShortcutId(topic),
       createSidebarShortcutId(assistant)
     ])
   })

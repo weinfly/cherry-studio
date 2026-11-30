@@ -110,8 +110,15 @@ const SIDEBAR_APP_DEFINITIONS = [
 export type SidebarAppId = (typeof SIDEBAR_APP_DEFINITIONS)[number]['id']
 export type SidebarApp = SidebarAppDefinition<SidebarAppId>
 
-/** This fork exposes only chat, translation and knowledge in the sidebar. */
-const VISIBLE_SIDEBAR_APP_IDS = new Set<SidebarAppId>(['assistants', 'translate', 'knowledge'])
+/** This fork exposes local productivity apps only; agents, MCP and cloud apps stay hidden. */
+const VISIBLE_SIDEBAR_APP_IDS = new Set<SidebarAppId>([
+  'assistants',
+  'scheduled_tasks',
+  'translate',
+  'knowledge',
+  'files',
+  'notes'
+])
 
 export const SIDEBAR_APPS: readonly SidebarApp[] = SIDEBAR_APP_DEFINITIONS.filter((app) =>
   VISIBLE_SIDEBAR_APP_IDS.has(app.id)
@@ -176,12 +183,13 @@ export const SIDEBAR_SHORTCUT_PROVIDER_IDS = {
   LOCAL_AGENT: 'core.local-agent'
 } as const
 
-/** Only shortcuts belonging to the three exposed sidebar functions are kept. */
+/** Only shortcuts belonging to the exposed local apps are kept. */
 const VISIBLE_SIDEBAR_SHORTCUT_PROVIDER_IDS = new Set<string>([
   SIDEBAR_SHORTCUT_PROVIDER_IDS.APP,
   SIDEBAR_SHORTCUT_PROVIDER_IDS.ASSISTANT,
   SIDEBAR_SHORTCUT_PROVIDER_IDS.TOPIC,
-  SIDEBAR_SHORTCUT_PROVIDER_IDS.KNOWLEDGE_BASE
+  SIDEBAR_SHORTCUT_PROVIDER_IDS.KNOWLEDGE_BASE,
+  SIDEBAR_SHORTCUT_PROVIDER_IDS.FILE_ENTRY
 ])
 
 function isVisibleSidebarShortcutTarget(target: SidebarShortcutTarget): boolean {

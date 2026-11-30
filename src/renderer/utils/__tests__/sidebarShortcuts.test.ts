@@ -21,37 +21,75 @@ const shortcut = (providerId: string, resourceId: string, activationId?: string)
 }
 
 describe('sidebar shortcut storage transforms', () => {
-  it('exposes only chat, translate and knowledge apps and their shortcut kinds', () => {
-    expect(SIDEBAR_APPS.map((app) => app.id)).toEqual(['assistants', 'translate', 'knowledge'])
+  it('exposes local productivity apps and their shortcut kinds', () => {
+    expect(SIDEBAR_APPS.map((app) => app.id)).toEqual([
+      'assistants',
+      'scheduled_tasks',
+      'translate',
+      'knowledge',
+      'files',
+      'notes'
+    ])
 
     const visible = normalizeSidebarShortcutItems([
       shortcut('core.app', 'agents'),
+      shortcut('core.app', 'assistants'),
       shortcut('core.app', 'scheduled_tasks'),
       shortcut('core.mini-app', 'mini-1'),
-      shortcut('core.file-entry', 'file-1'),
       shortcut('core.agent', 'agent-1'),
       shortcut('core.agent-session', 'session-1'),
       shortcut('core.code-cli', 'cli-1'),
-      shortcut('core.app', 'assistants'),
+      shortcut('core.app', 'translate'),
+      shortcut('core.app', 'knowledge'),
+      shortcut('core.app', 'files'),
+      shortcut('core.app', 'notes'),
       shortcut('core.assistant', 'assistant-1'),
       shortcut('core.topic', 'topic-1'),
-      shortcut('core.knowledge-base', 'base-1')
+      shortcut('core.knowledge-base', 'base-1'),
+      shortcut('core.file-entry', 'file-1')
     ])
     expect(visible.map((item) => item.id)).toEqual([
       shortcut('core.app', 'assistants').id,
+      shortcut('core.app', 'scheduled_tasks').id,
+      shortcut('core.app', 'translate').id,
+      shortcut('core.app', 'knowledge').id,
+      shortcut('core.app', 'files').id,
+      shortcut('core.app', 'notes').id,
       shortcut('core.assistant', 'assistant-1').id,
       shortcut('core.topic', 'topic-1').id,
-      shortcut('core.knowledge-base', 'base-1').id
+      shortcut('core.knowledge-base', 'base-1').id,
+      shortcut('core.file-entry', 'file-1').id
     ])
   })
 
   it('orders only the exposed apps and drops ids outside the whitelist', () => {
     expect(getOrderedLaunchpadApps(['files', 'paintings', 'translate', 'knowledge'])).toEqual([
+      'files',
       'translate',
       'knowledge',
-      'assistants'
+      'assistants',
+      'scheduled_tasks',
+      'notes'
     ])
-    expect(getOrderedLaunchpadApps(['knowledge', 'mini_app'])).toEqual(['knowledge', 'assistants', 'translate'])
+    expect(getOrderedLaunchpadApps(['knowledge', 'mini_app'])).toEqual([
+      'knowledge',
+      'assistants',
+      'scheduled_tasks',
+      'translate',
+      'files',
+      'notes'
+    ])
+  })
+
+  it('pins scheduled tasks directly below chat without moving existing shortcuts', () => {
+    const topic = shortcut('core.topic', 'topic-1')
+    const chat = shortcut('core.app', 'assistants')
+    const tasks = shortcut('core.app', 'scheduled_tasks')
+    const notes = shortcut('core.app', 'notes')
+
+    expect(addSidebarShortcut([topic, chat, notes], tasks.target)).toEqual([topic, chat, tasks, notes])
+    expect(addSidebarShortcut([notes, tasks, chat], tasks.target)).toEqual([notes, tasks, chat])
+    expect(addSidebarShortcut([notes], tasks.target)).toEqual([notes, tasks])
   })
 
   it('appends a new allowed shortcut without dropping existing ones', () => {
@@ -91,7 +129,8 @@ describe('sidebar shortcut storage transforms', () => {
     expect(addSidebarShortcut(result, reveal)).toEqual(result)
   })
 
-  it('drops shortcuts for resources that are no longer exposed in the sidebar', () => {
+  it('drops hidden shortcuts while keeping file entries', () => {
+    const fileEntry = shortcut('core.file-entry', 'file-1')
     const allowed = shortcut('core.topic', 'topic-1')
 
     expect(
@@ -101,10 +140,10 @@ describe('sidebar shortcut storage transforms', () => {
         shortcut('core.provider', 'provider-1'),
         shortcut('core.agent', 'agent-1'),
         shortcut('core.mini-app', 'mini-1'),
-        shortcut('core.file-entry', 'file-1'),
+        fileEntry,
         allowed
       ])
-    ).toEqual([allowed])
+    ).toEqual([fileEntry, allowed])
   })
 
   it('removes the last built-in app and preserves other resource and future slots', () => {
@@ -116,8 +155,8 @@ describe('sidebar shortcut storage transforms', () => {
 
     expect(removeSidebarShortcut(stored, assistant.target)).toEqual([future, topic, knowledge])
     expect(reorderSidebarShortcuts(stored, [topic, assistant, knowledge])).toEqual([
-      topic,
       future,
+      topic,
       assistant,
       knowledge
     ])

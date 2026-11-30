@@ -1,4 +1,4 @@
-import { inArray } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 
 import type { InsertUserModelRow } from '@data/db/schemas/userModel'
 import { userModelTable } from '@data/db/schemas/userModel'
@@ -25,7 +25,7 @@ const BUILTIN_MODELS: readonly BuiltinModelSpec[] = [
   { id: 'nothink1', capabilities: [], supportsStreaming: true },
   { id: 'think', capabilities: [MODEL_CAPABILITY.REASONING], supportsStreaming: true },
   { id: 'translate', capabilities: [], supportsStreaming: true },
-  { id: 'ember', capabilities: [], supportsStreaming: true },
+  { id: 'embed', capabilities: [MODEL_CAPABILITY.EMBEDDING], supportsStreaming: false },
   { id: 'reranker', capabilities: [MODEL_CAPABILITY.RERANK], supportsStreaming: false }
 ]
 
@@ -71,6 +71,12 @@ export class LmStudioModelsSeeder implements ISeeder {
     const rows = createModelRows()
 
     db.transaction((tx) => {
+      // Earlier builds shipped a typo'd model id; remove it so upgraded
+      // installations don't keep both `ember` and `embed`.
+      tx.delete(userModelTable)
+        .where(eq(userModelTable.id, createUniqueModelId(LM_STUDIO_PROVIDER_ID, 'ember')))
+        .run()
+
       const existingIds = new Set(
         tx
           .select({ id: userModelTable.id })
