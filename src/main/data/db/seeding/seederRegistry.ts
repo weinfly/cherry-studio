@@ -12,9 +12,12 @@ import { DefaultAssistantSeeder } from './seeders/defaultAssistantSeeder'
 import { KnowledgeBaseOrderSeeder } from './seeders/knowledgeBaseOrderSeeder'
 import { LegacyFileCleanupPolicySeeder } from './seeders/legacyFileCleanupPolicySeeder'
 import { LocalModelSeeder } from './seeders/LocalModelSeeder'
+import { LmStudioModelsSeeder } from './seeders/lmStudioModelsSeeder'
+import { LmStudioPreferenceSeeder } from './seeders/lmStudioPreferenceSeeder'
 import { LongTextPastePreferenceUpgradeSeeder } from './seeders/longTextPastePreferenceUpgradeSeeder'
 import { MessageNavigationUpgradeSeeder } from './seeders/MessageNavigationUpgradeSeeder'
 import { MiniAppSeeder } from './seeders/miniAppSeeder'
+import { OfflineModePreferenceSeeder } from './seeders/offlineModePreferenceSeeder'
 import { PoeChatEndpointUpgradeSeeder } from './seeders/PoeChatEndpointUpgradeSeeder'
 import { PreferenceSeeder } from './seeders/preferenceSeeder'
 import { PresetProviderSeeder } from './seeders/presetProviderSeeder'
@@ -42,8 +45,10 @@ export const seeders: ISeeder[] = [
   new BrowserCapabilityUpgradeSeeder(),
   new LegacyFileCleanupPolicySeeder(),
   new PresetProviderSeeder(),
+  new LmStudioModelsSeeder(),
   new PoeChatEndpointUpgradeSeeder(),
   new CherryAiDefaultModelSeeder(),
+  new LmStudioPreferenceSeeder(),
   new CherryAssistantSeeder(),
   new CherryAssistantInstructionsUpgradeSeeder(),
   new CherrySupportSeeder(),
@@ -59,5 +64,7 @@ export const seeders: ISeeder[] = [
   new TranslateLanguageSeeder(),
   new LocalModelSeeder(),
   new MiniAppSeeder(),
-  new BuiltinMcpServerSeeder()
+  new BuiltinMcpServerSeeder(),
+  // Last: overrides any preference seeded earlier (update / announcement / telemetry).
+  new OfflineModePreferenceSeeder()
 ]

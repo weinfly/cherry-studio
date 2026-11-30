@@ -77,6 +77,7 @@ export class AppMenuService extends BaseService {
 
   private setupApplicationMenu(focusedWindow = BrowserWindow.getFocusedWindow() ?? undefined): void {
     const websiteUrl = getAppLanguage().startsWith('zh') ? 'https://cherryai.com.cn' : 'https://cherryai.com'
+    const offline = application.get('PreferenceService').get('app.dist.offline_mode.enabled') === true
     // WindowManager keys its registry by managed UUID, not Electron's numeric window ID.
     const windowManager = application.get('WindowManager')
     const focusedType = focusedWindow
@@ -182,51 +183,56 @@ export class AppMenuService extends BaseService {
         children: [
           {
             type: 'custom',
-            label: t('appMenu.website'),
-            click: () => {
-              void application
-                .get('MainWindowService')
-                .openWebsite(websiteUrl)
-                .catch((error) => logger.warn('Failed to open website', { error }))
-            }
-          },
-          {
-            type: 'custom',
-            label: t('appMenu.documentation'),
-            click: () => {
-              void application
-                .get('MainWindowService')
-                .openWebsite(`${websiteUrl}/docs`)
-                .catch((error) => logger.warn('Failed to open website', { error }))
-            }
-          },
-          {
-            type: 'custom',
             label: t('appMenu.doctor'),
             click: () => {
               openSettingsInMainWindow(doctorSettingsPath('checks'))
             }
           },
-          {
-            type: 'custom',
-            label: t('appMenu.feedback'),
-            click: () => {
-              void application
-                .get('MainWindowService')
-                .openWebsite('https://github.com/CherryHQ/cherry-studio/issues/new/choose')
-                .catch((error) => logger.warn('Failed to open website', { error }))
-            }
-          },
-          {
-            type: 'custom',
-            label: t('appMenu.releases'),
-            click: () => {
-              void application
-                .get('MainWindowService')
-                .openWebsite('https://github.com/CherryHQ/cherry-studio/releases')
-                .catch((error) => logger.warn('Failed to open website', { error }))
-            }
-          }
+          // Offline builds expose no website, docs, feedback or release links.
+          ...(offline
+            ? []
+            : ([
+                {
+                  type: 'custom',
+                  label: t('appMenu.website'),
+                  click: () => {
+                    void application
+                      .get('MainWindowService')
+                      .openWebsite(websiteUrl)
+                      .catch((error) => logger.warn('Failed to open website', { error }))
+                  }
+                },
+                {
+                  type: 'custom',
+                  label: t('appMenu.documentation'),
+                  click: () => {
+                    void application
+                      .get('MainWindowService')
+                      .openWebsite(`${websiteUrl}/docs`)
+                      .catch((error) => logger.warn('Failed to open website', { error }))
+                  }
+                },
+                {
+                  type: 'custom',
+                  label: t('appMenu.feedback'),
+                  click: () => {
+                    void application
+                      .get('MainWindowService')
+                      .openWebsite('https://github.com/CherryHQ/cherry-studio/issues/new/choose')
+                      .catch((error) => logger.warn('Failed to open website', { error }))
+                  }
+                },
+                {
+                  type: 'custom',
+                  label: t('appMenu.releases'),
+                  click: () => {
+                    void application
+                      .get('MainWindowService')
+                      .openWebsite('https://github.com/CherryHQ/cherry-studio/releases')
+                      .catch((error) => logger.warn('Failed to open website', { error }))
+                  }
+                }
+              ] satisfies NativeMenuItem[]))
         ]
       }
     ]

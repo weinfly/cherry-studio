@@ -19,6 +19,13 @@ const SEEDER_REVISION = 1
 const LEGACY_INVALID_ORDER_KEY = 'zz'
 
 /**
+ * This fork only ships LM Studio as a model service. Keep the registry data
+ * intact for routing/capability lookups, but never seed other providers into
+ * the user database; existing rows are hidden by the settings visibility gate.
+ */
+const ALLOWED_PROVIDER_ID = 'lmstudio'
+
+/**
  * Seed rows are DELTA rows: registry-owned connection config
  * (endpointConfigs, defaultChatEndpoint) is NOT persisted —
  * it resolves from the registry at read time (#17096), so registry updates
@@ -85,7 +92,7 @@ export class PresetProviderSeeder implements ISeeder {
       throw new Error('PresetProviderSeeder: failed to load registry providers', { cause: error })
     }
 
-    const rows = rawProviders.map(toDbRow)
+    const rows = rawProviders.filter((provider) => provider.id === ALLOWED_PROVIDER_ID).map(toDbRow)
 
     db.transaction((tx) => {
       const invalidProviders = tx

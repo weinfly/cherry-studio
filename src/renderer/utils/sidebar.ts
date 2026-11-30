@@ -110,9 +110,16 @@ const SIDEBAR_APP_DEFINITIONS = [
 export type SidebarAppId = (typeof SIDEBAR_APP_DEFINITIONS)[number]['id']
 export type SidebarApp = SidebarAppDefinition<SidebarAppId>
 
-export const SIDEBAR_APPS: readonly SidebarApp[] = SIDEBAR_APP_DEFINITIONS
+/** This fork exposes only chat, translation and knowledge in the sidebar. */
+const VISIBLE_SIDEBAR_APP_IDS = new Set<SidebarAppId>(['assistants', 'translate', 'knowledge'])
 
-const SIDEBAR_APP_BY_ID: Record<SidebarAppId, SidebarApp> = SIDEBAR_APPS.reduce(
+export const SIDEBAR_APPS: readonly SidebarApp[] = SIDEBAR_APP_DEFINITIONS.filter((app) =>
+  VISIBLE_SIDEBAR_APP_IDS.has(app.id)
+)
+
+// Keep hidden definitions resolvable by id — navigation helpers (and old tabs)
+// still need their route metadata even though no sidebar entry is rendered.
+const SIDEBAR_APP_BY_ID: Record<SidebarAppId, SidebarApp> = SIDEBAR_APP_DEFINITIONS.reduce(
   (acc, app) => {
     acc[app.id] = app
     return acc
@@ -169,7 +176,19 @@ export const SIDEBAR_SHORTCUT_PROVIDER_IDS = {
   LOCAL_AGENT: 'core.local-agent'
 } as const
 
-const RETIRED_SIDEBAR_SHORTCUT_PROVIDER_IDS = new Set(['core.skill', 'core.mcp-server', 'core.provider'])
+/** Only shortcuts belonging to the three exposed sidebar functions are kept. */
+const VISIBLE_SIDEBAR_SHORTCUT_PROVIDER_IDS = new Set<string>([
+  SIDEBAR_SHORTCUT_PROVIDER_IDS.APP,
+  SIDEBAR_SHORTCUT_PROVIDER_IDS.ASSISTANT,
+  SIDEBAR_SHORTCUT_PROVIDER_IDS.TOPIC,
+  SIDEBAR_SHORTCUT_PROVIDER_IDS.KNOWLEDGE_BASE
+])
+
+function isVisibleSidebarShortcutTarget(target: SidebarShortcutTarget): boolean {
+  const { providerId, resourceId } = target.locator
+  if (!VISIBLE_SIDEBAR_SHORTCUT_PROVIDER_IDS.has(providerId)) return false
+  return providerId !== SIDEBAR_SHORTCUT_PROVIDER_IDS.APP || VISIBLE_SIDEBAR_APP_IDS.has(resourceId as SidebarAppId)
+}
 
 export function createSidebarShortcutTarget(
   providerId: string,
@@ -214,8 +233,7 @@ export function isSidebarShortcutItem(value: unknown): value is SidebarShortcutI
 
 function normalizeKnownSidebarShortcut(value: StoredSidebarItem): SidebarShortcutItem | undefined {
   if (value.type === 'shortcut') {
-    if (!isSidebarShortcutTarget(value.target)) return undefined
-    if (RETIRED_SIDEBAR_SHORTCUT_PROVIDER_IDS.has(value.target.locator.providerId)) return undefined
+    if (!isSidebarShortcutTarget(value.target) || !isVisibleSidebarShortcutTarget(value.target)) return undefined
     return {
       type: 'shortcut',
       id: createSidebarShortcutId(value.target),
@@ -232,6 +250,7 @@ function normalizeKnownSidebarShortcut(value: StoredSidebarItem): SidebarShortcu
 
   const providerId = LEGACY_PROVIDER_BY_TYPE[value.type as keyof typeof LEGACY_PROVIDER_BY_TYPE]
   const target = createSidebarShortcutTarget(providerId, value.id)
+  if (!isVisibleSidebarShortcutTarget(target)) return undefined
   return {
     type: 'shortcut',
     id: createSidebarShortcutId(target),

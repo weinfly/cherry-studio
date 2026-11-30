@@ -30,12 +30,10 @@ const presetSource = (overrides: Partial<Provider> = {}): Provider =>
   }) as Provider
 
 describe('isProviderSettingsListVisibleProvider', () => {
-  it('hides the internal local-embedding provider from the management list', () => {
+  it('hides every provider except LM Studio', () => {
     expect(isProviderSettingsListVisibleProvider(provider(LOCAL_EMBEDDING_PROVIDER_ID))).toBe(false)
-  })
-
-  it('keeps a normal provider visible', () => {
-    expect(isProviderSettingsListVisibleProvider(provider('openai'))).toBe(true)
+    expect(isProviderSettingsListVisibleProvider(provider('openai'))).toBe(false)
+    expect(isProviderSettingsListVisibleProvider(provider('lmstudio'))).toBe(true)
   })
 })
 

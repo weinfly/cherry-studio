@@ -67,7 +67,13 @@ export class OfficialAnnouncementService extends BaseService {
 
   private configure(delayMs = 5000): void {
     this.cancel()
-    if (!this.ready || !application.get('PreferenceService').get('app.notification.center.official.enabled')) return
+    if (
+      !this.ready ||
+      application.get('PreferenceService').get('app.dist.offline_mode.enabled') === true ||
+      !application.get('PreferenceService').get('app.notification.center.official.enabled')
+    ) {
+      return
+    }
     this.hasChecked = false
     this.controller = new AbortController()
     this.observeFocus(this.controller)

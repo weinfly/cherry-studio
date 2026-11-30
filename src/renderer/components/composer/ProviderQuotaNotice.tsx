@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@cherrystudio/ui'
 import { useCommandRuntime } from '@renderer/hooks/command'
+import { useOfflineMode } from '@renderer/hooks/useOfflineMode'
 import { useCherryCloudSubscriptionOffer } from '@renderer/hooks/useCherryCloudPlans'
 import { startCherryCloudSubscription } from '@renderer/services/cherryCloudSubscription'
 
@@ -11,8 +12,9 @@ export function ProviderQuotaNotice() {
   const { t } = useTranslation()
   const commandRuntime = useCommandRuntime()
   const offerSubscription = useCherryCloudSubscriptionOffer(true)
+  const offline = useOfflineMode()
 
-  if (!offerSubscription) return null
+  if (offline || !offerSubscription) return null
 
   return (
     <div

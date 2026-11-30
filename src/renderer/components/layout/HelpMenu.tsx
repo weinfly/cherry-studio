@@ -16,6 +16,7 @@ import AppLogo from '@renderer/assets/images/logo.png'
 import { DoctorPopup } from '@renderer/components/doctor'
 import { useAccountSubmenu } from '@renderer/hooks/useAccountSubmenu'
 import { useMiniAppPopup } from '@renderer/hooks/useMiniAppPopup'
+import { useOfflineMode } from '@renderer/hooks/useOfflineMode'
 import { useOpenReleaseNotes } from '@renderer/hooks/useOpenReleaseNotes'
 
 const logger = loggerService.withContext('HelpMenu')
@@ -28,6 +29,7 @@ export function HelpMenu({
   onRequestClose?: () => void
 }) {
   const { t, i18n } = useTranslation()
+  const offline = useOfflineMode()
   const { openSmartMiniApp } = useMiniAppPopup()
   const openReleaseNotes = useOpenReleaseNotes()
   const {
@@ -55,6 +57,9 @@ export function HelpMenu({
       logo: AppLogo
     })
   }
+
+  // Release notes, docs, feedback and diagnostics all leave the intranet.
+  if (offline) return null
 
   const trigger = (
     <Button

@@ -1,18 +1,21 @@
 import { useCallback, useState } from 'react'
 import useSWR from 'swr'
 
+import { useOfflineMode } from '@renderer/hooks/useOfflineMode'
 import { ipcApi, useIpcOn } from '@renderer/ipc'
 import type { CherryCloudAccountReceipt, CherryCloudAccountRefreshResult } from '@shared/ipc/schemas/cherryCloud'
 
 export const CHERRY_CLOUD_RECEIPT_KEY = 'cherry-cloud/account-receipt'
 
 export function useCherryCloudReceipt(enabled = true) {
+  const offline = useOfflineMode()
+  const active = enabled && !offline
   const {
     data: receipt,
     error,
     mutate
   } = useSWR<CherryCloudAccountReceipt>(
-    enabled ? CHERRY_CLOUD_RECEIPT_KEY : null,
+    active ? CHERRY_CLOUD_RECEIPT_KEY : null,
     () => ipcApi.request('cherry_cloud.account.get'),
     { shouldRetryOnError: false, revalidateOnFocus: false, revalidateOnReconnect: false }
   )
@@ -26,7 +29,7 @@ export function useCherryCloudReceipt(enabled = true) {
     [mutate]
   )
   useIpcOn('cherry_cloud.account_changed', (next) => {
-    if (enabled) applyReceipt(next)
+    if (active) applyReceipt(next)
   })
   const refresh = useCallback(
     async (reason: 'initial' | 'focus_refresh' = 'initial'): Promise<CherryCloudAccountRefreshResult> => {

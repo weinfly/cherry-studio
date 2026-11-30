@@ -64,6 +64,11 @@ export class AnalyticsService extends BaseService implements Activatable {
 
   private refreshDesiredEnabled(): void {
     const preferenceService = application.get('PreferenceService')
+    if (preferenceService.get('app.dist.offline_mode.enabled') === true) {
+      this.desiredEnabled = false
+      this.reconciler.request()
+      return
+    }
     this.desiredEnabled = isDataCollectionConsented(
       preferenceService.get('app.privacy.data_collection.enabled'),
       preferenceService.get('app.privacy.policy_version')

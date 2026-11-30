@@ -68,7 +68,7 @@ describe('settings search index', () => {
   it('registers every globbed *.search.ts module under a menu route (a route typo must fail)', () => {
     const files = Object.keys(globbedSearchModules)
     // Guard the guard: a broken glob would otherwise pass vacuously
-    expect(files.length).toBeGreaterThanOrEqual(5)
+    expect(files.length).toBeGreaterThanOrEqual(4)
     const menuRoutes = new Set(settingsMenu.map((m) => m.route))
     for (const [file, mod] of Object.entries(globbedSearchModules)) {
       expect(mod.route, `${file} must export a route string`).toBeTypeOf('string')
@@ -123,16 +123,6 @@ describe('settings search index', () => {
     )
     expect(results).not.toContainEqual(
       expect.objectContaining({ route: '/settings/appearance', focusId: 'setting-appearance-display-language' })
-    )
-  })
-
-  it.each([
-    { locale: enUS, language: 'en-US' },
-    { locale: zhCN, language: 'zh-CN' }
-  ])('finds the browser start page row by its translated title in $language', ({ locale }) => {
-    const t = (key: string) => String(lookup(locale, key) ?? key)
-    expect(rankEntries(t('settings.browser.startPage'), settingsSearchSections, t)).toContainEqual(
-      expect.objectContaining({ route: '/settings/browser', focusId: 'setting-browser-start-page' })
     )
   })
 
@@ -201,7 +191,6 @@ describe('settings search index aliases', () => {
     ['thinking', 'thought-auto-collapse'],
     ['思维链', 'thought-auto-collapse'],
     ['开机自启', 'launch-onboot'],
-    ['恢复出厂', 'data-reset'],
     ['侧边栏', 'chat-list-position'],
     ['上下文数量', 'context-max-messages']
   ])('query "%s" hits the indexed row via alias', (query, anchorId) => {

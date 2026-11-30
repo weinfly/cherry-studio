@@ -58,11 +58,6 @@ const REGISTRY_DATA_CHANGE_EFFECTS = [
   { endpoint: '/providers/:providerId/models/:modelId*/image-generation-support' }
 ] satisfies DataApiDataChangeEffect[]
 
-const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
-// Short delay before the first check, letting boot I/O settle. registerInterval
-// only fires after one full interval, so the initial pull is scheduled separately.
-const INITIAL_CHECK_DELAY_MS = 30_000
-
 function hasOverrideFallback(): boolean {
   return providerRegistryService.getRegistryFallbacks().some(({ namespace }) => namespace === 'override')
 }
@@ -85,16 +80,10 @@ interface StagedFile {
 @ServicePhase(Phase.WhenReady)
 export class ProviderRegistryUpdaterService extends BaseService {
   protected onReady(): void {
-    // Dev/test never auto-download — an override under userData would silently
-    // shadow the source catalog a developer just regenerated. `check()` is still
-    // callable directly for manual/test runs.
-    if (!app.isPackaged) return
-
-    this.registerInterval(() => this.check(), CHECK_INTERVAL_MS)
-
-    const initial = setTimeout(() => void this.check(), INITIAL_CHECK_DELAY_MS)
-    initial.unref()
-    this.registerDisposable(() => clearTimeout(initial))
+    // This fork pins the bundled registry: remote catalog updates would replace
+    // the curated model list, and the bundled providers.json is authoritative
+    // anyway. `check()` is still callable directly for manual/test runs.
+    return
   }
 
   /** Run one update cycle: fetch → compatibility+revision validate → apply → notify. Never throws. */

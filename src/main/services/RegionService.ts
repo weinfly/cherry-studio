@@ -74,6 +74,10 @@ class RegionService {
 
   private async getDetectedCountry(signal?: AbortSignal): Promise<string> {
     signal?.throwIfAborted()
+    // Offline builds must not geolocate the egress IP against public endpoints.
+    if (application.get('PreferenceService').get('app.dist.offline_mode.enabled') === true) {
+      return DEFAULT_COUNTRY
+    }
     const cached = this.getCachedCountry()
     if (cached) return cached
 

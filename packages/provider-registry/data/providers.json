@@ -868,11 +868,11 @@
       "endpointConfigs": {
         "anthropic-messages": {
           "adapterFamily": "anthropic",
-          "baseUrl": "http://localhost:1234"
+          "baseUrl": "http://192.168.11.84:11434"
         },
         "openai-chat-completions": {
           "adapterFamily": "openai-compatible",
-          "baseUrl": "http://localhost:1234",
+          "baseUrl": "http://192.168.11.84:11434",
           "reasoningFormat": {
             "type": "openai-chat"
           }
@@ -3001,5 +3001,5 @@
       "name": "Command Code"
     }
   ],
-  "version": "838dd44dfad6e333"
+  "version": "ea633cc5fe34d887"
 }

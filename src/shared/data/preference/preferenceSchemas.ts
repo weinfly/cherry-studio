@@ -76,6 +76,8 @@ export interface PreferenceSchemas {
     'app.developer_mode.enabled': boolean
     // redux/settings/autoCheckUpdate
     'app.dist.auto_update.enabled': boolean
+    // target-key-definitions/complex/complex
+    'app.dist.offline_mode.enabled': boolean
     // redux/settings/testChannel
     'app.dist.test_plan.channel': PreferenceTypes.UpgradeChannel
     // redux/settings/testPlan
@@ -762,6 +764,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'app.computer_use.approved_apps': [],
     'app.developer_mode.enabled': false,
     'app.dist.auto_update.enabled': true,
+    'app.dist.offline_mode.enabled': true,
     'app.dist.test_plan.channel': PreferenceTypes.UpgradeChannel.LATEST,
     'app.dist.test_plan.enabled': false,
     'app.fetch.allow_private_network': true,
@@ -1086,7 +1089,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'ui.marketplace.skill_sources': [],
     'ui.navbar.position': 'top',
     'ui.sidebar.favorites': [{ id: 'agents', type: 'app' }, { id: 'assistants', type: 'app' }, { id: 'translate', type: 'app' }, { id: 'paintings', type: 'app' }, { id: 'knowledge', type: 'app' }],
-    'ui.sidebar_shortcut': [{ id: 'sidebar-shortcut:core.app:agents', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'agents' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:assistants', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'assistants' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:scheduled_tasks', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'scheduled_tasks' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:translate', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'translate' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:paintings', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'paintings' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:knowledge', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'knowledge' } }, type: 'shortcut' }],
+    'ui.sidebar_shortcut': [{ id: 'sidebar-shortcut:core.app:assistants', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'assistants' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:translate', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'translate' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:knowledge', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'knowledge' } }, type: 'shortcut' }],
     'ui.theme_mode': PreferenceTypes.ThemeMode.system,
     'ui.theme_user.code_font_family': '',
     'ui.theme_user.color_primary': '#00b96b',

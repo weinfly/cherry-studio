@@ -9,11 +9,11 @@ export default defineProvider({
   endpointConfigs: {
     'anthropic-messages': {
       adapterFamily: 'anthropic',
-      baseUrl: 'http://localhost:1234'
+      baseUrl: 'http://192.168.11.84:11434'
     },
     'openai-chat-completions': {
       adapterFamily: 'openai-compatible',
-      baseUrl: 'http://localhost:1234',
+      baseUrl: 'http://192.168.11.84:11434',
       reasoningFormat: { type: 'openai-chat' }
     }
   },

@@ -187,9 +187,10 @@ export class AppUpdaterService extends BaseService {
       autoUpdater.autoDownload = false
     })
 
-    // Development builds skip automatic checks but still support manual checks.
-    // Portable builds do not perform update checks.
-    if (!app.isPackaged || this.isPortable()) {
+    // Offline builds never schedule update checks. Development builds skip
+    // automatic checks but still support manual checks. Portable builds do not
+    // perform update checks.
+    if (this.isOfflineBuild() || !app.isPackaged || this.isPortable()) {
       return
     }
     this.scheduleNextUpdateCheck(INITIAL_CHECK_DELAY_MS)
@@ -358,6 +359,7 @@ export class AppUpdaterService extends BaseService {
     | { status: 'current'; currentVersion: string }
     | { status: 'available'; currentVersion: string; version: string }
   > {
+    if (this.isOfflineBuild()) return { status: 'unsupported' }
     if (this.isPortable()) return { status: 'unsupported' }
     const { currentVersion, updateChannel, updateHeaders } = await this.getUpdateRequest()
     const updater = new ReleaseNotesUpdater()
@@ -376,6 +378,7 @@ export class AppUpdaterService extends BaseService {
   }
 
   public async getLatestReleaseNotes(): Promise<ReleaseNotesEntry | null> {
+    if (this.isOfflineBuild()) return null
     try {
       const { updateChannel, updateHeaders } = await this.getUpdateRequest()
       const updater = new ReleaseNotesUpdater()
@@ -405,6 +408,7 @@ export class AppUpdaterService extends BaseService {
   }
 
   public async getReleaseHistory(): Promise<ReleaseNotesEntry[] | null> {
+    if (this.isOfflineBuild()) return null
     const [history, latestRelease] = await Promise.all([this.fetchReleaseHistory(), this.getLatestReleaseNotes()])
 
     if (!history) {
@@ -415,6 +419,14 @@ export class AppUpdaterService extends BaseService {
   }
 
   public async getUpgradeReleaseNotes(targetVersion: string): Promise<OutputFor<'app.updater.upgrade_notes.get'>> {
+    if (this.isOfflineBuild()) {
+      return {
+        fromVersion: app.getVersion(),
+        toVersion: targetVersion,
+        historyStatus: 'unavailable',
+        releases: []
+      }
+    }
     const fromVersion = app.getVersion()
     if (
       !isStableReleaseVersion(fromVersion) ||
@@ -444,6 +456,11 @@ export class AppUpdaterService extends BaseService {
 
   private isPortable(): boolean {
     return isWin && 'PORTABLE_EXECUTABLE_DIR' in process.env
+  }
+
+  /** True only in the intranet-only build; test mocks leave this key undefined. */
+  private isOfflineBuild(): boolean {
+    return application.get('PreferenceService').get('app.dist.offline_mode.enabled') === true
   }
 
   /**
@@ -485,6 +502,12 @@ export class AppUpdaterService extends BaseService {
   }
 
   public async checkForUpdates() {
+    if (this.isOfflineBuild()) {
+      return {
+        currentVersion: app.getVersion(),
+        updateInfo: null
+      }
+    }
     try {
       return await this.performUpdateCheck()
     } catch (error) {

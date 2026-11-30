@@ -16,6 +16,7 @@ import { usePreference } from '@data/hooks/usePreference'
 import { CherryCloudQuotaUsage } from '@renderer/components/CherryCloudQuotaUsage'
 import { CommandShortcut } from '@renderer/components/command'
 import useAvatar from '@renderer/hooks/useAvatar'
+import { useOfflineMode } from '@renderer/hooks/useOfflineMode'
 import { useCherryAccountSession } from '@renderer/hooks/useCherryAccountSession'
 import { useCherryCloudPlans, useCherryCloudSubscribeReminder } from '@renderer/hooks/useCherryCloudPlans'
 import { openCherryCloudAccountPortal } from '@renderer/services/cherryCloudAccountPortal'
@@ -40,6 +41,7 @@ export function UserAccountPanel({
   const [userName] = usePreference('app.user.name')
   const { t } = useTranslation()
   const avatar = useAvatar()
+  const offline = useOfflineMode()
   const {
     status: cloudStatus,
     loadState: cloudStatusLoadState,
@@ -62,7 +64,7 @@ export function UserAccountPanel({
 
   const handleOpenAccountDetails = () => {
     onRequestClose?.()
-    openSettingsTab('/settings/profile')
+    openSettingsTab(offline ? undefined : '/settings/profile')
   }
 
   const handleOpenSettings = () => {
@@ -75,7 +77,9 @@ export function UserAccountPanel({
   const upcomingPaidPlan = activePaidPlan ? undefined : upcomingPaid
   const paidPlanName = (activePaidPlan ?? upcomingPaidPlan)?.plan.display_name
   const remainingPercent = activePaidPlan ? (getLowestRemainingPercent(activePaidPlan) ?? null) : null
-  const cloudSubtitle = isCloudSignedIn
+  const cloudSubtitle = offline
+    ? null
+    : isCloudSignedIn
     ? paidPlanName || cloudStatus.displayName || t('settings.provider.cherry_cloud.logged_in')
     : isAuthorizing
       ? t('settings.provider.cherry_cloud.signing_in')
@@ -125,7 +129,9 @@ export function UserAccountPanel({
     loading: boolean
     onClick: () => void | Promise<void>
     icon: ReactNode
-  } | null = isCloudSignedIn
+  } | null = offline
+    ? null
+    : isCloudSignedIn
     ? null
     : isAuthorizing
       ? {
@@ -219,7 +225,7 @@ export function UserAccountPanel({
         </Button>
       </ColFlex>
       <ColFlex className="border-border-subtle gap-0.5 border-t py-1">
-        {activePaidPlan ? (
+        {offline ? null : activePaidPlan ? (
           <HoverCard openDelay={150} closeDelay={120}>
             <HoverCardTrigger asChild>{subscriptionRow}</HoverCardTrigger>
             <HoverCardContent side="right" align="start" sideOffset={8} className="w-64">

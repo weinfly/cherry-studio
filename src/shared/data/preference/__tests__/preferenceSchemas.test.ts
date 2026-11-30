@@ -57,11 +57,8 @@ describe('DefaultPreferences', () => {
     expect(DefaultPreferences.default['ui.sidebar.favorites']).toEqual(legacyFavorites)
 
     const sidebarShortcutsDefault: PreferenceSchemas['default']['ui.sidebar_shortcut'] = [
-      'agents',
       'assistants',
-      'scheduled_tasks',
       'translate',
-      'paintings',
       'knowledge'
     ].map((resourceId) => {
       const target: SidebarShortcutTarget = {

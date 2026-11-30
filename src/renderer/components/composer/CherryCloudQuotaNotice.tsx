@@ -6,6 +6,7 @@ import { getAmdActionLabelKey, openAmdRegistration } from '@renderer/components/
 import { useCommandRuntime } from '@renderer/hooks/command'
 import { useCherryAccountSession } from '@renderer/hooks/useCherryAccountSession'
 import { useCherryCloudAmdStatus } from '@renderer/hooks/useCherryCloudAmdStatus'
+import { useOfflineMode } from '@renderer/hooks/useOfflineMode'
 import type { CherryCloudQuotaExhaustion } from '@renderer/hooks/useCherryCloudQuotaExhaustion'
 import { startCherryCloudSubscription } from '@renderer/services/cherryCloudSubscription'
 import { openSettingsTab } from '@renderer/services/mainWindowNavigation'
@@ -19,6 +20,7 @@ export function CherryCloudQuotaNotice({ exhaustion }: { exhaustion: CherryCloud
   const signIn = reason === 'sign_in_required'
   const session = useCherryAccountSession(signIn)
   const amdStatus = useCherryCloudAmdStatus(reason === 'amd_activation_required')
+  const offline = useOfflineMode()
   const offerSubscription = quota
     ? exhaustion.isFreeModel && exhaustion.isSubscribed === false
     : reason === 'subscription_required'
@@ -31,6 +33,8 @@ export function CherryCloudQuotaNotice({ exhaustion }: { exhaustion: CherryCloud
     unknown: t(exhaustion.reason === 'unknown' && exhaustion.state === 'error' ? 'error.unknown' : 'common.loading')
   }
   const Icon = quota || reason === 'unknown' ? Clock : Lock
+
+  if (offline) return null
 
   return (
     <div

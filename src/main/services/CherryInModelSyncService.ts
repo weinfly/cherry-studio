@@ -21,6 +21,8 @@ export class CherryInModelSyncService extends BaseService {
   private stopped = false
 
   protected onReady(): void {
+    // Offline builds never query the CherryIN model catalog.
+    if (application.get('PreferenceService').get('app.dist.offline_mode.enabled') === true) return
     this.stopped = false
     const initial = setTimeout(() => {
       void this.check()
