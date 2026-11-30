@@ -1,22 +1,10 @@
 import { useLocation, useNavigate, useSearch } from '@tanstack/react-router'
-import { debounce } from 'es-toolkit/compat'
 import { BadgeQuestionMark, Bug, Building2, Github, Globe, MessageSquareText, Rss, Star } from 'lucide-react'
 import type { FC, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  Badge,
-  Button,
-  CircularProgress,
-  Divider,
-  IndicatorLight,
-  ScrollArea,
-  SegmentedControl,
-  Switch,
-  Tooltip
-} from '@cherrystudio/ui'
-import { usePreference } from '@data/hooks/usePreference'
+import { Badge, Button, Divider } from '@cherrystudio/ui'
 import AppLogo from '@renderer/assets/images/logo.png'
 import { DoctorPopup } from '@renderer/components/doctor'
 import FeedbackDialog from '@renderer/components/feedback/FeedbackDialog'
@@ -28,25 +16,15 @@ import {
   SettingRowTitle,
   SettingsContentColumn
 } from '@renderer/components/SettingsPrimitives'
-import { UpgradeReleaseNotes } from '@renderer/components/UpgradeReleaseNotes'
-import { useAppUpdateState } from '@renderer/hooks/useAppUpdateState'
 import { useOpenReleaseNotes } from '@renderer/hooks/useOpenReleaseNotes'
 import { useTheme } from '@renderer/hooks/useTheme'
 import i18n from '@renderer/i18n/resolver'
 import { ipcApi } from '@renderer/ipc'
-import { toast } from '@renderer/services/toast'
 import { openExternalWebsite } from '@renderer/services/website'
-import { cn } from '@renderer/utils/style'
-import { UpgradeChannel } from '@shared/data/preference/preferenceTypes'
 import { DOCTOR_OPEN_QUERY_PARAM, type DoctorPanel } from '@shared/utils/doctor'
 
 const AboutSettings: FC = () => {
-  const [autoCheckUpdate, setAutoCheckUpdate] = usePreference('app.dist.auto_update.enabled')
-  const [testPlan, setTestPlan] = usePreference('app.dist.test_plan.enabled')
-  const [testChannel, setTestChannel] = usePreference('app.dist.test_plan.channel')
-
   const [version, setVersion] = useState('')
-  const [isPortable, setIsPortable] = useState(false)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [sandboxOpen, setSandboxOpen] = useState(false)
   const { t } = useTranslation()
@@ -56,11 +34,6 @@ const AboutSettings: FC = () => {
   const navigate = useNavigate()
   const search: Partial<Record<typeof DOCTOR_OPEN_QUERY_PARAM, DoctorPanel>> = useSearch({ strict: false })
   const consumedDoctorPanelRef = useRef<DoctorPanel | undefined>(undefined)
-
-  const { appUpdateState, updateAppUpdateState, checkForUpdate } = useAppUpdateState(async (releaseInfo) => {
-    const { default: UpdateDialogPopup } = await import('@renderer/components/UpdateDialogPopup')
-    return UpdateDialogPopup.show({ releaseInfo })
-  })
 
   useEffect(() => {
     const initialPanel = search[DOCTOR_OPEN_QUERY_PARAM]
@@ -83,8 +56,6 @@ const AboutSettings: FC = () => {
     void DoctorPopup.show({ initialPanel })
   }, [location.pathname, navigate, search])
 
-  const onCheckUpdate = debounce(checkForUpdate, 2000, { leading: true, trailing: false })
-
   const onOpenWebsite = (url: string) => {
     void openExternalWebsite(url)
   }
@@ -97,70 +68,10 @@ const AboutSettings: FC = () => {
     onOpenWebsite('https://enterprise.cherry-ai.com')
   }
 
-  const currentChannelByVersion =
-    [
-      { pattern: `-${UpgradeChannel.BETA}.`, channel: UpgradeChannel.BETA },
-      { pattern: `-${UpgradeChannel.RC}.`, channel: UpgradeChannel.RC }
-    ].find(({ pattern }) => version.includes(pattern))?.channel || UpgradeChannel.LATEST
-
-  const handleTestChannelChange = async (value: UpgradeChannel) => {
-    if (testPlan && currentChannelByVersion !== UpgradeChannel.LATEST && value !== currentChannelByVersion) {
-      toast.warning(t('settings.general.test_plan.version_channel_not_match'))
-    }
-    void setTestChannel(value)
-    updateAppUpdateState({
-      available: false,
-      info: null,
-      downloaded: false,
-      checking: false,
-      downloading: false,
-      downloadProgress: 0
-    })
-  }
-
-  const getAvailableTestChannels = () => {
-    return [
-      {
-        tooltip: t('settings.general.test_plan.rc_version_tooltip'),
-        label: t('settings.general.test_plan.rc_version'),
-        value: UpgradeChannel.RC
-      },
-      {
-        tooltip: t('settings.general.test_plan.beta_version_tooltip'),
-        label: t('settings.general.test_plan.beta_version'),
-        value: UpgradeChannel.BETA
-      }
-    ]
-  }
-
-  const handleSetTestPlan = (value: boolean) => {
-    void setTestPlan(value)
-    updateAppUpdateState({
-      available: false,
-      info: null,
-      downloaded: false,
-      checking: false,
-      downloading: false,
-      downloadProgress: 0
-    })
-
-    if (value === true) {
-      void setTestChannel(getTestChannel())
-    }
-  }
-
-  const getTestChannel = () => {
-    if (testChannel === UpgradeChannel.LATEST) {
-      return UpgradeChannel.RC
-    }
-    return testChannel
-  }
-
   useEffect(() => {
     void (async () => {
       const appInfo = await ipcApi.request('app.get_info')
       setVersion(appInfo.version)
-      setIsPortable(appInfo.isPortable)
     })()
   }, [])
 
@@ -169,8 +80,6 @@ const AboutSettings: FC = () => {
     void openExternalWebsite(isChinese ? 'https://cherryai.com.cn/docs' : 'https://cherryai.com/docs')
   }
 
-  const testChannels = getAvailableTestChannels()
-  const isUpdateReady = appUpdateState.available && appUpdateState.downloaded && !appUpdateState.downloading
   return (
     <SettingsContentColumn theme={theme}>
       <SettingGroup theme={theme}>
@@ -182,18 +91,6 @@ const AboutSettings: FC = () => {
               onClick={() => onOpenWebsite('https://github.com/CherryHQ/cherry-studio')}
               className="relative cursor-pointer">
               <span aria-hidden="true">
-                {appUpdateState.downloading && appUpdateState.downloadProgress > 0 && (
-                  <div className="pointer-events-none absolute -top-0.5 -left-0.5">
-                    <CircularProgress
-                      value={appUpdateState.downloadProgress}
-                      size={76}
-                      strokeWidth={4}
-                      shape="square"
-                      className="stroke-transparent"
-                      progressClassName="stroke-[#67ad5b]"
-                    />
-                  </div>
-                )}
                 <LogoAvatar logo={AppLogo} size={72} className="rounded-full" alt="" />
               </span>
             </button>
@@ -212,85 +109,8 @@ const AboutSettings: FC = () => {
               </button>
             </div>
           </div>
-
-          {!isPortable && (
-            <div className="flex shrink-0 items-center justify-end">
-              <Button
-                size="sm"
-                variant={isUpdateReady ? 'default' : 'outline'}
-                loading={appUpdateState.checking}
-                onClick={onCheckUpdate}
-                disabled={appUpdateState.downloading}
-                className={cn(
-                  'w-fit! min-w-0! shrink-0',
-                  isUpdateReady &&
-                    'bg-success text-primary-foreground hover:bg-success/90 dark:bg-success dark:text-primary-foreground dark:hover:bg-success/90'
-                )}>
-                {appUpdateState.downloading
-                  ? t('settings.about.downloading')
-                  : appUpdateState.available
-                    ? t('settings.about.checkUpdate.available')
-                    : t('settings.about.checkUpdate.label')}
-              </Button>
-            </div>
-          )}
         </div>
-
-        {!isPortable && (
-          <>
-            <Divider className="my-3" />
-            <SettingRow id="setting-about-auto-check-update" className="scroll-mt-6 gap-3">
-              <SettingRowTitle>{t('settings.general.auto_check_update.title')}</SettingRowTitle>
-              <Switch checked={autoCheckUpdate} onCheckedChange={(v) => setAutoCheckUpdate(v)} />
-            </SettingRow>
-
-            <Divider className="my-3" />
-            <SettingRow className="flex-nowrap gap-6">
-              <div className="flex min-w-0 flex-1 items-center justify-between gap-6">
-                <SettingRowTitle>{t('settings.general.test_plan.title')}</SettingRowTitle>
-                {testPlan && (
-                  <SegmentedControl<UpgradeChannel>
-                    value={getTestChannel()}
-                    onValueChange={handleTestChannelChange}
-                    options={testChannels.map((option) => ({
-                      value: option.value,
-                      label: (
-                        <Tooltip content={option.tooltip}>
-                          <span>{option.label}</span>
-                        </Tooltip>
-                      )
-                    }))}
-                    size="sm"
-                  />
-                )}
-              </div>
-              <Tooltip
-                content={t('settings.general.test_plan.tooltip')}
-                classNames={{ placeholder: 'inline-flex items-center' }}>
-                <Switch className="shrink-0" checked={testPlan} onCheckedChange={(v) => handleSetTestPlan(v)} />
-              </Tooltip>
-            </SettingRow>
-          </>
-        )}
       </SettingGroup>
-
-      {appUpdateState.info && appUpdateState.available && (
-        <SettingGroup theme={theme}>
-          <SettingRow className="gap-3">
-            <SettingRowTitle className="gap-2.5">
-              {t('settings.about.updateAvailable', { version: appUpdateState.info.version })}
-              <IndicatorLight color="var(--success)" />
-            </SettingRowTitle>
-          </SettingRow>
-          <Divider className="my-3" />
-          <ScrollArea
-            contentProps={{ className: 'pr-2' }}
-            viewportProps={{ className: 'overflow-x-hidden' }}
-            className="max-h-96">
-            <UpgradeReleaseNotes releaseInfo={appUpdateState.info} />
-          </ScrollArea>
-        </SettingGroup>
-      )}
 
       <SettingGroup theme={theme}>
         <AboutActionRow

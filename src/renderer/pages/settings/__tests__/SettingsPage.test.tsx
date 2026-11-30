@@ -114,7 +114,7 @@ describe('SettingsPage', () => {
     expect(screen.queryByTestId('settings-search-input')).not.toBeInTheDocument()
   })
 
-  it('exposes every local settings destination while hiding account, gateway, agent, MCP, channel and device entries', () => {
+  it('exposes every local settings destination while hiding account, gateway, agent, MCP, channel, device and about entries', () => {
     render(<SettingsPage />)
 
     for (const label of [
@@ -133,12 +133,11 @@ describe('SettingsPage', () => {
       '快捷助手',
       '划词助手',
       '截图',
-      '环境依赖',
-      '关于我们'
+      '环境依赖'
     ]) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
     }
-    for (const label of ['个人信息', '智能体服务', '本地模型', '统一网关', 'MCP', '频道', '设备互联']) {
+    for (const label of ['个人信息', '智能体服务', '本地模型', '统一网关', 'MCP', '频道', '设备互联', '关于我们']) {
       expect(screen.queryByRole('button', { name: label })).not.toBeInTheDocument()
     }
   })
@@ -154,11 +153,11 @@ describe('SettingsPage', () => {
     expect(navigateMock).toHaveBeenCalledWith({ to: '/settings/prompts' })
     fireEvent.click(screen.getByRole('button', { name: '外观' }))
     expect(navigateMock).toHaveBeenCalledWith({ to: '/settings/appearance' })
-    fireEvent.click(screen.getByRole('button', { name: '关于我们' }))
-    expect(navigateMock).toHaveBeenCalledWith({ to: '/settings/about' })
+    fireEvent.click(screen.getByRole('button', { name: '环境依赖' }))
+    expect(navigateMock).toHaveBeenCalledWith({ to: '/settings/dependencies' })
   })
 
-  it('keeps gateway, channels, device, agent, local model, profile and MCP routes out of the menu', () => {
+  it('keeps gateway, channels, device, agent, local model, profile, about and MCP routes out of the menu', () => {
     MockUsePreferenceUtils.setPreferenceValue('app.developer_mode.enabled', false)
     render(<SettingsPage />)
 
@@ -169,7 +168,8 @@ describe('SettingsPage', () => {
       '/settings/device-connections',
       '/settings/channels',
       '/settings/api-gateway',
-      '/settings/mcp'
+      '/settings/mcp',
+      '/settings/about'
     ]) {
       expect(navigateMock).not.toHaveBeenCalledWith({ to: route })
     }

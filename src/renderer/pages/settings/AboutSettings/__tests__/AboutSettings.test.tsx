@@ -31,21 +31,6 @@ vi.mock('@tanstack/react-router', () => ({
   useSearch: () => mocks.search
 }))
 
-vi.mock('@renderer/hooks/useAppUpdateState', () => ({
-  useAppUpdateState: () => ({
-    appUpdateState: {
-      available: false,
-      checking: false,
-      downloaded: false,
-      downloading: false,
-      downloadProgress: 0,
-      info: null
-    },
-    updateAppUpdateState: vi.fn(),
-    checkForUpdate: vi.fn()
-  })
-}))
-
 vi.mock('@renderer/hooks/useMiniAppPopup', () => ({
   useMiniAppPopup: () => ({ openSmartMiniApp: vi.fn() })
 }))
@@ -56,10 +41,6 @@ vi.mock('@renderer/hooks/useOpenReleaseNotes', () => ({
 
 vi.mock('@renderer/hooks/useTheme', () => ({
   useTheme: () => ({ theme: 'light' })
-}))
-
-vi.mock('@renderer/components/UpdateDialogPopup', () => ({
-  default: { show: vi.fn() }
 }))
 
 vi.mock('react-i18next', async (importOriginal) => ({
@@ -104,18 +85,6 @@ describe('AboutSettings diagnostics entry', () => {
     mocks.request.mockImplementation(async (route: string) => {
       if (route === 'app.get_info') return { isPortable: false, version: '2.0.0' }
       return undefined
-    })
-  })
-
-  it('does not index the removed system diagnostics row', async () => {
-    const { entries } = await import('../about.search')
-
-    const diagnosticsEntry = entries.find((entry) => entry.anchorId === 'diagnostics')
-    expect(diagnosticsEntry).toBeUndefined()
-    expect(entries).toContainEqual({
-      anchorId: 'debug-tools',
-      titleKey: 'settings.about.debug.title',
-      groupKey: 'settings.about.label'
     })
   })
 

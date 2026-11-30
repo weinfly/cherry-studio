@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 afterEach(() => vi.unstubAllGlobals())
 
 describe('settings menu edition', () => {
-  it.each(['global', 'cn'])('hides account, gateway, agent, local model, channel and device entries in the %s edition', async (edition) => {
+  it.each(['global', 'cn'])('hides account, gateway, agent, local model, channel, device and about entries in the %s edition', async (edition) => {
     vi.resetModules()
     vi.stubGlobal('__APP_EDITION__', edition)
 
@@ -16,7 +16,8 @@ describe('settings menu edition', () => {
       '/settings/api-gateway',
       '/settings/channels',
       '/settings/device-connections',
-      '/settings/mcp'
+      '/settings/mcp',
+      '/settings/about'
     ]) {
       expect(settingsMenu.some(({ route: menuRoute }) => menuRoute === route)).toBe(false)
     }
@@ -41,8 +42,7 @@ describe('settings menu edition', () => {
       '/settings/quick-assistant',
       '/settings/selection-assistant',
       '/settings/screenshot',
-      '/settings/dependencies',
-      '/settings/about'
+      '/settings/dependencies'
     ])
   })
 })

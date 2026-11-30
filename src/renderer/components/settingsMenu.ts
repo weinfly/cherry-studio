@@ -9,7 +9,6 @@ import {
   FileCode,
   Globe,
   HardDrive,
-  Info,
   MousePointer2,
   Package,
   Palette,
@@ -56,8 +55,8 @@ export const BUILTIN_TOOLS_GROUP_KEY = 'settings.menuGroups.builtinTools'
 
 /**
  * Offline fork menu. Hidden on purpose: profile (personal info), local-agents,
- * local-models, api-gateway, MCP, channels and device-connections — none of them
- * are usable in an internal, offline deployment. Everything else stays available
+ * local-models, api-gateway, MCP, channels, device-connections and about (its
+ * page carries update/website/release links). Everything else stays available
  * because it is local-only and needed day to day.
  */
 export const settingsMenu: readonly SettingsMenuEntry[] = [
@@ -175,12 +174,6 @@ export const settingsMenu: readonly SettingsMenuEntry[] = [
     route: '/settings/dependencies',
     titleKey: 'settings.dependencies.title',
     icon: createElement(Terminal),
-    groupKey: 'settings.menuGroups.system'
-  },
-  {
-    route: '/settings/about',
-    titleKey: 'settings.about.label',
-    icon: createElement(Info),
     groupKey: 'settings.menuGroups.system'
   }
 ]
