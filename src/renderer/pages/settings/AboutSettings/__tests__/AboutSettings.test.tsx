@@ -107,6 +107,18 @@ describe('AboutSettings diagnostics entry', () => {
     })
   })
 
+  it('does not index the removed system diagnostics row', async () => {
+    const { entries } = await import('../about.search')
+
+    const diagnosticsEntry = entries.find((entry) => entry.anchorId === 'diagnostics')
+    expect(diagnosticsEntry).toBeUndefined()
+    expect(entries).toContainEqual({
+      anchorId: 'debug-tools',
+      titleKey: 'settings.about.debug.title',
+      groupKey: 'settings.about.label'
+    })
+  })
+
   it('keeps system diagnostics out of About and opens the existing debug panel action', async () => {
     const user = userEvent.setup()
     await renderAboutSettings()

@@ -65,15 +65,7 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: vi.fn() },
   useTranslation: () => ({
-    t: (key: string) =>
-      ({
-        'settings.appearance.title': '外观',
-        'settings.general.common.title': zhCN['settings.general.common.title'],
-        'settings.menuGroups.capabilities': '工具',
-        'settings.menuGroups.personal': '偏好',
-        'settings.model': '默认模型',
-        'settings.skills.title': '技能'
-      })[key] ?? key
+    t: (key: string) => (zhCN as Record<string, string>)[key] ?? key
   })
 }))
 
@@ -111,58 +103,72 @@ describe('SettingsPage', () => {
 
   it('mounts the full-width search field from the header icon only on demand', () => {
     render(<SettingsPage />)
+    const searchLabel = zhCN['settings.search.placeholder']
     expect(screen.queryByTestId('settings-search-input')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'settings.search.placeholder' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: searchLabel })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'settings.search.placeholder' }))
+    fireEvent.click(screen.getByRole('button', { name: searchLabel }))
     expect(screen.getByTestId('settings-search-input')).toBeInTheDocument()
 
     fireEvent.keyDown(screen.getByTestId('settings-search-input'), { key: 'Escape' })
     expect(screen.queryByTestId('settings-search-input')).not.toBeInTheDocument()
   })
 
-  it('exposes only the five local settings destinations', () => {
+  it('exposes every local settings destination while hiding account, gateway, agent, MCP, channel and device entries', () => {
     render(<SettingsPage />)
 
-    for (const label of ['settings.provider.title', '默认模型', '技能', '通用', '外观']) {
+    for (const label of [
+      '模型服务',
+      '默认模型',
+      '技能',
+      '内置工具',
+      '通用',
+      '外观',
+      '通知',
+      '语音',
+      '数据',
+      '归档',
+      '用量',
+      '快捷键',
+      '快捷助手',
+      '划词助手',
+      '截图',
+      '环境依赖',
+      '关于我们'
+    ]) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
     }
-    for (const label of [
-      '设备互联',
-      '频道',
-      'MCP',
-      '智能体服务',
-      '语音',
-      '环境依赖',
-      '内置工具',
-      '本地模型',
-      'settings.profile.title',
-      'apiGateway.title'
-    ]) {
+    for (const label of ['个人信息', '智能体服务', '本地模型', '统一网关', 'MCP', '频道', '设备互联']) {
       expect(screen.queryByRole('button', { name: label })).not.toBeInTheDocument()
     }
   })
 
-  it('navigates to the model, skills and appearance sections', () => {
+  it('navigates to the model, skills, builtin tools and appearance sections', () => {
     render(<SettingsPage />)
 
     fireEvent.click(screen.getByRole('button', { name: '默认模型' }))
     expect(navigateMock).toHaveBeenCalledWith({ to: '/settings/model' })
     fireEvent.click(screen.getByRole('button', { name: '技能' }))
     expect(navigateMock).toHaveBeenCalledWith({ to: '/settings/skills' })
+    fireEvent.click(screen.getByRole('button', { name: '内置工具' }))
+    expect(navigateMock).toHaveBeenCalledWith({ to: '/settings/prompts' })
     fireEvent.click(screen.getByRole('button', { name: '外观' }))
     expect(navigateMock).toHaveBeenCalledWith({ to: '/settings/appearance' })
+    fireEvent.click(screen.getByRole('button', { name: '关于我们' }))
+    expect(navigateMock).toHaveBeenCalledWith({ to: '/settings/about' })
   })
 
-  it('keeps gateway, channels, device, agent and MCP routes out of the menu', () => {
+  it('keeps gateway, channels, device, agent, local model, profile and MCP routes out of the menu', () => {
     MockUsePreferenceUtils.setPreferenceValue('app.developer_mode.enabled', false)
     render(<SettingsPage />)
 
     for (const route of [
+      '/settings/profile',
+      '/settings/local-agents',
+      '/settings/local-models',
       '/settings/device-connections',
       '/settings/channels',
       '/settings/api-gateway',
-      '/settings/local-agents',
       '/settings/mcp'
     ]) {
       expect(navigateMock).not.toHaveBeenCalledWith({ to: route })

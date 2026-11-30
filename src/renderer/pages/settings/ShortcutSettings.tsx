@@ -36,6 +36,7 @@ import {
   settingsContentHeaderTitleClassName,
   settingsContentScrollClassName
 } from '@renderer/pages/settings/settingsStyles'
+import { shortcutAnchorId } from '@renderer/pages/settings/shortcut.search'
 import { popup } from '@renderer/services/popup'
 import { toast } from '@renderer/services/toast'
 import type { AppRouter } from '@renderer/types/router'
@@ -68,8 +69,6 @@ import {
 import { NumberShortcutSettings } from './NumberShortcutSettings'
 
 const logger = loggerService.withContext('ShortcutSettings')
-/** Command ids dash their dots/underscores when rendered as row anchors. */
-const shortcutAnchorId = (commandId: string) => commandId.replace(/[._]/g, '-')
 const numberShortcutPlatform =
   platform === 'darwin' || platform === 'win32' || platform === 'linux' ? platform : undefined
 const shortcutRouteApi = getRouteApi('/settings/shortcut')
